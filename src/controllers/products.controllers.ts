@@ -25,6 +25,16 @@ const ProductsParamsSchema = z.object({
     .toLowerCase()
     .regex(/^[A-Za-z\s]+$/, { error: "Must Be Letters only" })
     .optional(),
+  minPrice: z.coerce.number().int({ error: "Must Be an Integer" }).optional(),
+  maxPrice: z.coerce.number().int({ error: "Must Be an Integer" }).optional(),
+  rating: z.coerce.number().int({ error: "Must Be an Integer" }).optional(),
+
+  tag: z
+    .string("Must be String")
+    .trim()
+    .toLowerCase()
+    .regex(/^[A-Za-z\s]+$/, { error: "Must Be Letters only" })
+    .optional(),
 });
 
 type ProductsParamsType = z.infer<typeof ProductsParamsSchema>;
@@ -57,6 +67,10 @@ export const getAllProducts = (
   // extract needed query params
   const queryCategory = queryData.category;
   const queryTitle = queryData.title;
+  const queryMinPrice = queryData.minPrice;
+  const queryMaxPrice = queryData.maxPrice;
+  const queryRating = queryData.rating;
+  const queryTag = queryData.tag;
 
   let filteredProducts = [...products];
 
@@ -70,6 +84,30 @@ export const getAllProducts = (
   if (queryTitle) {
     filteredProducts = filteredProducts.filter((product) =>
       product.title.toLowerCase().includes(queryTitle),
+    );
+  }
+  // filter by min price
+  if (queryMinPrice) {
+    filteredProducts = filteredProducts.filter(
+      (product) => product.price >= queryMinPrice,
+    );
+  }
+  // filter by max price
+  if (queryMaxPrice) {
+    filteredProducts = filteredProducts.filter(
+      (product) => product.price <= queryMaxPrice,
+    );
+  }
+  // filter by rating
+  if (queryRating) {
+    filteredProducts = filteredProducts.filter(
+      (product) => product.rating >= queryRating,
+    );
+  }
+  // filter by tag
+  if (queryTag) {
+    filteredProducts = filteredProducts.filter((product) =>
+      product.tags.includes(queryTag),
     );
   }
 
