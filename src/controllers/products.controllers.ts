@@ -35,6 +35,18 @@ const ProductsParamsSchema = z.object({
     .toLowerCase()
     .regex(/^[A-Za-z\s]+$/, { error: "Must Be Letters only" })
     .optional(),
+
+  sort_by: z
+    .enum(["id", "price", "rating"], {
+      error: "Must be id or price or rating",
+    })
+    .optional()
+    .default("id"),
+
+  sort_type: z
+    .enum(["desc", "Desc", "asc", "Asc"], { error: "Must be desc or asc" })
+    .optional()
+    .default("desc"),
 });
 
 type ProductsParamsType = z.infer<typeof ProductsParamsSchema>;
@@ -71,6 +83,8 @@ export const getAllProducts = (
   const queryMaxPrice = queryData.maxPrice;
   const queryRating = queryData.rating;
   const queryTag = queryData.tag;
+  const querySortBy = queryData.sort_by;
+  const querySortType = queryData.sort_type;
 
   let filteredProducts = [...products];
 
@@ -111,7 +125,11 @@ export const getAllProducts = (
     );
   }
 
-  const sortedProducst = filteredProducts.sort((a, b) => b.id - a.id);
+  const sortedProducst = filteredProducts.sort((a, b) =>
+    querySortType === "Desc".toLowerCase()
+      ? b[querySortBy] - a[querySortBy]
+      : a[querySortBy] - b[querySortBy],
+  );
   return res.json({ products: sortedProducst });
 };
 
