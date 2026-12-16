@@ -15,7 +15,15 @@ type SingleProductParamType = z.infer<typeof SingleProductSchema>;
 const ProductsParamsSchema = z.object({
   category: z
     .string("Must be String")
-    .regex(/^[A-Za-z]+$/, { error: "Must Be Letters only" })
+    .trim()
+    .toLowerCase()
+    .regex(/^[A-Za-z\s]+$/, { error: "Must Be Letters only" })
+    .optional(),
+  title: z
+    .string("Must be String")
+    .trim()
+    .toLowerCase()
+    .regex(/^[A-Za-z\s]+$/, { error: "Must Be Letters only" })
     .optional(),
 });
 
@@ -27,7 +35,6 @@ export const getAllProducts = (
   res: Response,
 ) => {
   const queries: ProductsParamsType = req.query;
-  console.log("queries", queries);
 
   //validate the queries
   const results = ProductsParamsSchema.safeParse(queries);
@@ -39,7 +46,7 @@ export const getAllProducts = (
 
     const errors = issues
       .map((issue) => `${issue.path[0]}: ${issue.message}`)
-      .join(",");
+      .join(" , ");
 
     return res.status(400).json({ message: errors });
   }
@@ -49,16 +56,24 @@ export const getAllProducts = (
 
   // extract needed query params
   const queryCategory = queryData.category;
+  const queryTitle = queryData.title;
 
+  let filteredProducts = [...products];
+
+  // Filter by category
   if (queryCategory) {
-    const categoryProducts = products.filter((product) =>
-      product.category.includes(queryCategory),
+    filteredProducts = filteredProducts.filter((product) =>
+      product.category.toLowerCase().includes(queryCategory),
     );
-
-    return res.status(200).json({ products: categoryProducts });
+  }
+  // filter by title
+  if (queryTitle) {
+    filteredProducts = filteredProducts.filter((product) =>
+      product.title.toLowerCase().includes(queryTitle),
+    );
   }
 
-  const sortedProducst = [...products].sort((a, b) => b.id - a.id);
+  const sortedProducst = filteredProducts.sort((a, b) => b.id - a.id);
   return res.json({ products: sortedProducst });
 };
 
