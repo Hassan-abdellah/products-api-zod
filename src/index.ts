@@ -3,6 +3,8 @@ import { productsRouter } from "./routes/products.routes.js";
 const app = express();
 const PORT = 8000;
 
+// 1. Add the JSON middleware BEFORE your routes
+app.use(express.json());
 // Products Routes
 app.use("/products", productsRouter);
 

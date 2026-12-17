@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  addProduct,
   getAllProducts,
   getProduct,
 } from "../controllers/products.controllers.js";
@@ -11,3 +12,5 @@ export const productsRouter = Router();
 productsRouter.get("/", getAllProducts);
 // get Product by ID
 productsRouter.get("/:id", getProduct);
+// add product
+productsRouter.post("/", addProduct);
