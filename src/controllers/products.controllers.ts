@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import { products } from "../data/productsData.js";
 import {
+  AddProductBodyType,
+  AddProductSchema,
   ProductsParamsSchema,
   ProductsParamsType,
   SingleProductParamType,
@@ -114,4 +116,27 @@ export const getProduct = (
   }
 
   return res.json({ proudct: foundProduct });
+};
+
+// add product
+export const addProduct = (req: Request, res: Response) => {
+  const body: AddProductBodyType = req.body;
+  console.log("body", body);
+  const results = AddProductSchema.safeParse(body);
+  if (!results.success) {
+    // @ts-expect-error
+    const issues: ZodIssueType[] = results.error?.issues;
+
+    const errors = issues
+      .map((issue) => `${issue.path[0]}: ${issue.message}`)
+      .join(" , ");
+
+    return res.status(400).json({ message: errors });
+  }
+
+  const data = results.data;
+  console.log("data", data);
+  return res
+    .status(201)
+    .json({ product: { id: products.length + 1, ...data } });
 };
